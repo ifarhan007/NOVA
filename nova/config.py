@@ -22,6 +22,10 @@ DEFAULTS = {
     "ollama_url": "http://127.0.0.1:11434",
     "wake_word": "nova",
     "hearing": "accurate",  # accurate = Whisper base, fast = Whisper tiny, basic = Vosk only
+    "remote_enabled": False,  # phone remote over home Wi-Fi (PIN protected)
+    "remote_port": 8765,
+    "remote_pin": "",
+    "remote_tokens": [],
     "wake_word_enabled": True,
     "voice_reply": True,
     "tts_rate": 185,

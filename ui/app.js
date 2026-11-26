@@ -513,7 +513,7 @@ async function loadSystem() {
 }
 
 /* ---------------- settings ---------------- */
-const SKEYS = ["user_name", "location", "wake_word", "wake_word_enabled", "voice_reply", "ui_sounds", "tts_voice", "tts_rate", "hearing", "engine", "model", "reasoning", "confirm_risky", "camera_index", "gesture_sensitivity", "accent"];
+const SKEYS = ["user_name", "location", "wake_word", "wake_word_enabled", "voice_reply", "ui_sounds", "tts_voice", "tts_rate", "hearing", "remote_enabled", "engine", "model", "reasoning", "confirm_risky", "camera_index", "gesture_sensitivity", "accent"];
 const THEMES = [["#00e5ff", "Cyan"], ["#ff2b4e", "Crimson"], ["#ffb627", "Gold"], ["#a06bff", "Violet"], ["#2bffa0", "Emerald"], ["#e8f4ff", "Ice"]];
 $("#swatches").innerHTML = THEMES.map(([c, n]) => `<button class="swatch" title="${n}" data-c="${c}" style="background:${c}"></button>`).join("");
 $("#swatches").addEventListener("click", e => {
@@ -533,6 +533,16 @@ async function loadSettings() {
   }
   brainChip(st.brain);
   $$("input[type=range]").forEach(fillRange);
+  showRemote(await api("remote_info"));
+}
+function showRemote(r) {
+  const box = $("#remote-info"); if (!box || !r) return;
+  box.innerHTML = r.running
+    ? `On your phone (same Wi-Fi), open<br><b class="remote-url">${esc(r.url)}</b><br>PIN <b class="remote-pin">${esc(r.pin)}</b>
+       <button class="ghost" id="remote-newpin" style="margin-left:8px">New PIN</button>
+       <div class="muted" style="margin-top:6px">If Windows asks about network access, allow it on private networks.</div>`
+    : (r.error ? `Couldn't start: ${esc(r.error)}` : `Off. Turn it on and press Save to control NOVA from your phone.`);
+  const b = $("#remote-newpin"); if (b) b.onclick = async () => showRemote(await api("remote_new_pin"));
 }
 const MODEL_NOTES = { "qwen3:1.7b": "  · smart (recommended)", "qwen3:4b": "  · smartest, needs 8 GB+ RAM", "qwen3.5:4b": "  · newest, needs 8 GB+ RAM", "qwen2.5:1.5b": "  · fastest, basic" };
 $("#save-settings").onclick = async () => {
@@ -542,6 +552,7 @@ $("#save-settings").onclick = async () => {
     ch[k] = el.type === "checkbox" ? el.checked : el.type === "range" || el.type === "number" ? +el.value : el.value;
   }
   S.settings = await api("save_settings", ch) || S.settings;
+  setTimeout(async () => showRemote(await api("remote_info")), 400);
   blip("send");
   $("#save-msg").textContent = "Configuration saved."; setTimeout(() => $("#save-msg").textContent = "", 2500);
 };

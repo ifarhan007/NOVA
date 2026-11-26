@@ -24,6 +24,12 @@ Your own data (settings, memories, journal, learned skills) lives in `data\` and
 * **Hearing:** Vosk listens all the time for "Nova". When you stop talking, **Whisper** re-reads the recording for accurate text. You can choose Accurate, Faster or Basic under Config → Hearing.
 * **Speaking:** **Piper** neural voices (Alan, British; Amy, American) with the Windows voices as a fallback. Each sentence is spoken while the next one is being written.
 
+## Sees your screen, finds your files, works from your phone
+
+* **Screen reading:** "what does this error say?", "read this", "summarise this page". NOVA reads the window you were using with the OCR built into Windows (offline), even when NOVA is in front of it, then answers from the real text.
+* **Instant file search:** "where is my resume?", "find the photos I took this week", "open the project report pdf". NOVA keeps a small index of file *names* (never contents) for your user folders and other drives. It's built at idle priority, refreshed every 2 hours, and answers in about 20 ms.
+* **Phone remote:** Config → Phone remote → on. On your phone (same Wi-Fi), open the address NOVA shows and enter the PIN. You can type commands, see replies, approve or decline risky actions, and use quick buttons for volume, media and lock. It's off by default, answers only devices on your home network, needs a PIN, and locks out a device after 5 wrong PINs. "New PIN" signs out all phones. Traffic is plain HTTP inside your home network, so only use it on networks you trust.
+
 ## Light on resources
 
 On a 6 GB PC, NOVA's locked memory is about 2.3 GB, mostly the AI model. The model's weights are file-backed, so Windows can reclaim them instantly. The voice unloads after 3 quiet minutes. The window hands its memory back when minimized, and pauses decorative animations while you're in another app. To see per-part numbers, run `tests\ram_report.py` and `tests\cpu_report.py`.

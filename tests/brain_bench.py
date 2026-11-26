@@ -18,9 +18,13 @@ CASES = [
     ("make a folder on my desktop called Projects", "create_folder", lambda a: "projects" in str(a).lower()),
     ("Remember that my favourite game is Valorant", "remember", lambda a: "valorant" in str(a).lower()),
     ("is it cold outside right now?", "weather", lambda a: True),
-    ("what's eating my RAM", "system_info", lambda a: True),
+    ("what's eating my RAM", "free_up_memory", lambda a: True),
     ("how are you doing today?", None, None),
     ("give me a one-line motivational quote", None, None),
+    ("what does the error on my screen say?", "read_screen", lambda a: True),
+    ("where is my resume file?", "search_files", lambda a: "resume" in str(a).lower()),
+    ("find the photos I took this week", "search_files", lambda a: True),
+    ("open the project report pdf", "open_found_file", lambda a: "report" in str(a).lower()),
 ]
 
 

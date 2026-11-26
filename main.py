@@ -44,7 +44,7 @@ import webview  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from nova import actions, icons  # noqa: E402
+from nova import actions, icons, remote  # noqa: E402
 from nova.config import ROOT, settings  # noqa: E402
 from nova.core import Assistant  # noqa: E402
 
@@ -191,10 +191,21 @@ class Api:
 
     def save_settings(self, changes):
         old = (settings.get("model"), settings.get("engine"))
+        old_remote = settings.get("remote_enabled")
         data = settings.update(changes)
         if (settings.get("model"), settings.get("engine")) != old:
             assistant.reload_engine()
+        if settings.get("remote_enabled") != old_remote:
+            remote.apply_settings()
         return data
+
+    # phone remote
+    def remote_info(self):
+        return remote.info()
+
+    def remote_new_pin(self):
+        remote.new_pin()
+        return remote.info()
 
     # window chrome
     def minimize(self):

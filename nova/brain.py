@@ -14,11 +14,13 @@ import re
 import threading
 import urllib.request
 
-from . import actions, knowledge
+from . import actions, knowledge, vision, filesearch  # noqa: F401  (importing registers their tools)
 from .config import MODELS_DIR, settings
 
 MAX_STEPS = 6
 
+# (A shorter version of this guide and the tool descriptions was benchmarked: start-up 10 s faster,
+#  but tool choice dropped from 9/14 to 6/14 - so the wording stays as it is. tests/brain_bench.py)
 TOOL_GUIDE = """Which tool fits:
 - launching programs or games: open_app. Closing them: close_app.
 - facts about people, places, things, history, science, numbers: lookup.
@@ -28,8 +30,9 @@ TOOL_GUIDE = """Which tool fits:
 - free up RAM/memory, PC slow, what's using memory: free_up_memory (it finds the big apps itself; never ask the user what is running).
 - CPU, battery, disk, uptime: system_info.
 - personal facts the user wants kept ("remember..."): remember.
-- "this", "selected", "on my screen": screen_context.
-- files and folders: create_folder, create_file, open_path, list_folder, search_files. Use short paths like "desktop/Projects".
+- "what's on my screen", "read this", "what does this error say", summarise the page: read_screen. Selected text: screen_context.
+- find a file anywhere on the PC: search_files (instant). "open my <file>": open_found_file.
+- files and folders: create_folder, create_file, open_path, list_folder. Use short paths like "desktop/Projects".
 - questions about yourself (who/what are you, how do you feel, are you self-aware, what are you thinking): introspect.
 - "what have you been thinking / noticing": read_journal.
 - teaching you a new command ("when I say X do Y"): learn_command. Recurring timed tasks: schedule_task.
@@ -391,7 +394,9 @@ def _start_ollama(url, model):
     try:
         urllib.request.urlopen(url.rstrip("/") + "/api/tags", timeout=1.5)
     except Exception:
-        subprocess.Popen([exe, "serve"], creationflags=0x08000000, env={**os.environ, **OLLAMA_ENV})
+        # never inherit a stale cache setting: a quantized cache without flash attention stops the model loading
+        env = {k: v for k, v in os.environ.items() if k not in ("OLLAMA_KV_CACHE_TYPE", "OLLAMA_FLASH_ATTENTION")}
+        subprocess.Popen([exe, "serve"], creationflags=0x08000000, env={**env, **OLLAMA_ENV})
     for _ in range(25):
         if OllamaEngine.available(url, model):
             return

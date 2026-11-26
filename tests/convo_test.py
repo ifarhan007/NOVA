@@ -22,7 +22,7 @@ class ScriptedEngine:
         self.script, self.seen = list(script), []
 
     def turn(self, content, role, on_delta, on_think=None, deep=False):
-        self.seen.append((role, content[:60]))
+        self.seen.append((role, content[:300]))
         text, calls = self.script.pop(0)
         for w in text.split(" "):
             on_delta(w + " ")
@@ -75,6 +75,19 @@ for t in ["check youself and free up the ram", "free up the ram", "free up some 
           "what's using my memory"]:
     r = intents.parse(t)
     check(f"fast path {t!r}", r[0][0] if r else None, "free_up_memory")
+
+# screen questions: the screen is read first and the AI answers from the real text
+real_read = actions.TOOLS["read_screen"]["fn"]
+actions.TOOLS["read_screen"]["fn"] = lambda what="window": "Text visible in Setup: Error 0x80070005: Access is denied."
+c = make([("It says access is denied, error 0x80070005.", [])])
+c.pending = None
+c.engine_status = "ready"
+c._handle = Assistant._handle.__get__(c)
+c.last_interaction = 0
+c._handle("what does the error on my screen say?", "text")
+actions.TOOLS["read_screen"]["fn"] = real_read
+check("screen read before answering", [d["name"] for k, d in c.events if k == "action" and d["status"] == "done"], ["read_screen"])
+check("AI got the real screen text", "0x80070005" in c.engine.seen[0][1] or "0x80070005" in str(c.engine.seen), True)
 
 out = actions.free_up_memory()
 print("  free_up_memory ->", out)

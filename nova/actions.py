@@ -946,13 +946,7 @@ def _search(name, limit=15, timeout=6.0):
     return found
 
 
-@tool("search_files", "Search your Desktop/Documents/Downloads/Pictures/Music/Videos for files by name.",
-      {"name": {"type": "string"}}, ["name"])
-def search_files(name):
-    found = _search(name)
-    if not found:
-        return f"No files matching {name}."
-    return f"Found {len(found)}: " + "; ".join(found)
+# search_files lives in filesearch.py (instant index); _search above is its fallback while indexing
 
 
 @tool("empty_recycle_bin", "Permanently empty the Recycle Bin.", risky=True)

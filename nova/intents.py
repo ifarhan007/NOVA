@@ -74,7 +74,9 @@ RULES = []
 
 def rule(pattern):
     def wrap(fn):
-        RULES.append((re.compile(r"^" + FILLER + pattern + r"(?:\s+please)?[.!?]*$", re.I), fn))
+        # polite/trailing words never change the command: "launch spotify for me", "is it cold outside right now"
+        RULES.append((re.compile(r"^" + FILLER + pattern + r"(?:\s+(?:please|for me|right now|now|thanks|thank you))*[.!?]*$",
+                                 re.I), fn))
         return fn
     return wrap
 
@@ -90,6 +92,17 @@ def _volstep(m):
     word = (m.group(1) or m.group(2) or m.group(3) or "").lower()
     up = word in ("up", "louder")
     return [("change_volume", {"delta": 10 if up else -10})]
+
+
+@rule(r"(?:i need it|make it|can you make it|let's make it|it should be|turn it)\s+(?:a\s+(?:bit|little|lot)\s+|much\s+)?"
+      r"(louder|quieter|softer)(?:\s+in here)?")
+def _volstep2(m):
+    return [("change_volume", {"delta": 10 if m.group(1).lower() == "louder" else -10})]
+
+
+@rule(r"(?:it's|it is|that's|that is|this is)\s+(?:way\s+|much\s+|a bit\s+)?too\s+(loud|quiet)(?:\s+in here)?")
+def _toolevel(m):
+    return [("change_volume", {"delta": -10 if m.group(1).lower() == "loud" else 10})]
 
 
 @rule(r"(un)?mute(?:\s+(?:the\s+)?(?:sound|volume|audio|pc|computer))?")
@@ -144,6 +157,50 @@ def _open(m):
     if actions._find_app(name) or shutil.which(name) or shutil.which(name + ".exe"):
         return [("open_app", {"name": name})]
     return None
+
+
+FILE_KINDS = {"photo": "image", "photos": "image", "picture": "image", "pictures": "image", "image": "image",
+              "images": "image", "pic": "image", "pics": "image", "video": "video", "videos": "video",
+              "song": "music", "songs": "music", "music": "music", "document": "document", "documents": "document",
+              "doc": "document", "docs": "document", "pdf": "document", "pdfs": "document", "folder": "folder",
+              "spreadsheet": "document", "presentation": "document", "file": "", "files": ""}
+WHEN = [(r"\b(?:from |taken |made |changed )?today\b", 1), (r"\b(?:from |taken )?yesterday\b", 2),
+        (r"\b(?:from |taken )?this week\b", 7), (r"\b(?:from |taken )?last week\b", 14),
+        (r"\b(?:from |taken )?this month\b", 31)]
+
+
+def _file_query(words):
+    """'the project report pdf I made this week' -> ('project report pdf', 'document', 7)"""
+    t, days = " " + words.lower() + " ", 0
+    for rx, d in WHEN:
+        if re.search(rx, t):
+            t, days = re.sub(rx, " ", t), d
+    t = re.sub(r"\b(?:that |which )?i (?:took|made|saved|downloaded|wrote|got|had|created)\b", " ", t)
+    toks = [w for w in t.split() if w]
+    kind = ""
+    for w in toks:
+        if FILE_KINDS.get(w):
+            kind = FILE_KINDS[w]
+    keep = [w for w in toks if w not in FILE_KINDS or w in ("pdf", "pdfs")]  # "pdf" is also part of the file name
+    return " ".join(w.rstrip("s") if w == "pdfs" else w for w in keep), kind, days
+
+
+@rule(r"(?:find|locate|where(?:'s| is| are| did i (?:put|save))|search (?:for|my pc for))\s+(?:my|the|all my|all the)\s+(.+?)")
+def _find_file(m):
+    name, kind, days = _file_query(m.group(1))
+    if not name and not (kind or days):
+        return None
+    return [("search_files", {"name": name, "kind": kind or "any", "days": days})]
+
+
+@rule(r"(?:open|show me)\s+(?:my|the)\s+(.+?)")
+def _open_file(m):
+    """'open my resume' / 'open the project report pdf' - only when such a file is in the index."""
+    from . import filesearch
+    name, kind, _ = _file_query(m.group(1))
+    if not name or not filesearch.state["ready"] or not filesearch.search(name, kind, 0, 1):
+        return None
+    return [("open_found_file", {"name": name, "kind": kind or "any"})]
 
 
 @rule(r"(?:close|quit|exit|kill|shut)\s+(?:down\s+)?(?:the\s+|my\s+)?(.+?)(?:\s+app(?:lication)?)?")
@@ -285,7 +342,7 @@ def _memories(m):
     return [("memories", {})]
 
 
-@rule(r"(?:what(?:'s| is)\s+|calculate\s+|compute\s+)?([\d.\s+\-*/x×÷^()%]+(?:\s*(?:percent of|% of)\s*[\d.]+)?)\s*(?:=|equals)?\s*\??")
+@rule(r"(?:what(?:'s| is)\s+|calculate\s+|compute\s+)?([\d.,\s+\-*/x×÷^()%]+(?:\s*(?:percent of|% of)\s*[\d.,]+)?)\s*(?:=|equals)?\s*\??")
 def _calc(m):
     expr = m.group(1).strip()
     if not re.search(r"\d\s*[+\-*/x×÷^%]\s*\d|% of|percent of", expr):

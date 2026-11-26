@@ -95,5 +95,20 @@ check("'I live in X' sets location", intents.parse("I live in Gulshan, Dhaka"),
 check("PID label in confirmation", actions._proc_label(os.getpid()).endswith(f"(PID {os.getpid()})"), True)
 
 check("window message wording", "Focusd" in "Switched to X.", False)
+
+# --- new abilities: instant routing (the 1.7B model alone gets these wrong; see tests/brain_bench.py)
+from nova import vision  # noqa: E402
+for t, want in [("Could you launch spotify for me", ("open_app", {"name": "spotify"})),
+                ("I need it a bit quieter in here", ("change_volume", {"delta": -10})),
+                ("it's too loud", ("change_volume", {"delta": -10})),
+                ("is it cold outside right now?", ("weather", {})),
+                ("where is my resume file?", ("search_files", {"name": "resume", "kind": "any", "days": 0})),
+                ("find the photos I took this week", ("search_files", {"name": "", "kind": "image", "days": 7}))]:
+    r = intents.parse(t)
+    check(f"instant {t!r}", r[0] if r else None, want)
+check("percent with comma", knowledge.calculate("18.5 percent of 2,460"), "18.5 percent of 2,460 = 455.1")
+for t, want in [("what does the error on my screen say?", True), ("read this", True), ("summarize this page", True),
+                ("take a screenshot", False), ("set screen brightness to 50", False)]:
+    check(f"screen-first {t!r}", bool(vision.SCREEN_RX.search(t.lower())), want)
 print(f"\n{'ALL PASSED' if not fails else f'{fails} FAILED'}")
 sys.exit(1 if fails else 0)

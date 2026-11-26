@@ -7,7 +7,7 @@ import threading
 import time
 import traceback
 
-from . import actions, intents, mind, skills
+from . import actions, filesearch, intents, mind, remote, skills, vision
 from .brain import MAX_STEPS, create_engine, parse_written_calls, wants_deep_thought
 
 # a complete sentence: ends in . ! or ? followed by whitespace (so "2.5" isn't split)
@@ -67,10 +67,13 @@ class Assistant:
         self.mind = mind.Mind(self)
         mind.attach(self.mind)
         self.mind.start()
+        filesearch.start()   # instant file search index (idle priority, refreshed every 2 h)
+        remote.start(self)   # phone remote, only if turned on in Config
 
     # ------------------------------------------------------------ UI bridge
     def emit(self, kind, data=None):
         self._ui_q.put((kind, data or {}))
+        remote.push(kind, data or {})  # mirror the conversation to a connected phone (no-op when off)
 
     def _ui_pump(self):
         """Batches events to the web UI so frequent updates never stutter it."""
@@ -273,6 +276,16 @@ class Assistant:
         if learned:
             skills.mark_run("command", learned["id"], last_run=time.strftime("%Y-%m-%d %H:%M"))
             return self._run_steps(learned["steps"], learned["trigger"])
+
+        # "what's on my screen" / "what does this error say": read the screen FIRST, then let the AI
+        # answer from the real text (otherwise a small model may invent what the screen says)
+        if vision.SCREEN_RX.search(low):
+            self.emit("state", {"state": "acting"})
+            seen = self._exec("read_screen", {"what": "screen" if "whole screen" in low or "everything" in low else "window"})
+            if not self.engine:
+                return self._reply(seen[:600])
+            return self._think(f"{text}\n\n[read_screen result]\n{seen}\n\nAnswer from that text only. "
+                               "If it doesn't contain what was asked, say so.")
 
         # instant path for common commands
         calls = intents.parse(text)
