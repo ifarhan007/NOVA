@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOVA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Boot sequence -->
+<div id="boot">
+  <div class="boot-core">
+    <svg class="boot-hex" viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/><polygon class="in" points="50,22 74,36 74,64 50,78 26,64 26,36"/></svg>
+    <div class="boot-name" data-text="NOVA">NOVA</div>
+    <div class="boot-sub">LOCAL INTELLIGENCE SYSTEM</div>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+    <div class="boot-log" id="boot-log"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="bg-hex"></div>
+  <div class="bg-scan"></div>
+
+  <!-- Title bar -->
+  <header class="titlebar pywebview-drag-region">
+    <div class="brand pywebview-drag-region">
+      <svg class="logo" viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27"/><circle cx="50" cy="50" r="13"/></svg>
+      <b class="glitch" data-text="NOVA">NOVA</b><small>LOCAL&nbsp;INTELLIGENCE&nbsp;//&nbsp;v2</small>
+    </div>
+    <div class="chips pywebview-drag-region">
+      <span class="chip" id="chip-brain"><i></i><span>CORE</span><em>loading</em></span>
+      <span class="chip" id="chip-mic"><i></i><span>VOICE</span><em>…</em></span>
+      <span class="chip" id="chip-gesture"><i></i><span>GESTURE</span><em>off</em></span>
+    </div>
+    <div class="clock pywebview-drag-region"><span id="clock-time">--:--</span><span id="clock-date"></span></div>
+    <div class="winctl">
+      <button onclick="api('minimize')" title="Minimize">&#x2013;</button>
+      <button onclick="api('toggle_max')" title="Maximize">&#x25A2;</button>
+      <button class="x" onclick="api('close')" title="Close">&#x2715;</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <button class="nav active" data-view="core" title="Core"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 2.2"/></svg><span>CORE</span></button>
+    <button class="nav" data-view="apps" title="Apps"><svg viewBox="0 0 24 24"><path d="M7 3.5l3.5 2v4L7 11.5l-3.5-2v-4zM17 3.5l3.5 2v4L17 11.5l-3.5-2v-4zM7 12.5l3.5 2v4L7 20.5l-3.5-2v-4zM17 12.5l3.5 2v4L17 20.5l-3.5-2v-4z"/></svg><span>APPS</span></button>
+    <button class="nav" data-view="files" title="Files"><svg viewBox="0 0 24 24"><path d="M3 7l2-2h5l2 2h9v12H3z"/><path d="M3 10h18"/></svg><span>FILES</span></button>
+    <button class="nav" data-view="tasks" title="Tasks"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg><span>TASKS</span></button>
+    <button class="nav" data-view="skills" title="Learned commands &amp; routines"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5L12 14.5 7.5 16.8l.9-5L4.8 8.3l5-.7z"/><path d="M5 21h14"/></svg><span>SKILLS</span></button>
+    <button class="nav" data-view="mind" title="NOVA's mind"><svg viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg><span>MIND</span></button>
+    <button class="nav" data-view="system" title="System"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span>SYSTEM</span></button>
+    <div class="spacer"></div>
+    <button class="nav" data-view="settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>CONFIG</span></button>
+  </nav>
+
+  <main class="main">
+    <!-- CORE -->
+    <section class="view active" id="view-core">
+      <div class="core-left">
+        <div class="hud-tag tl">SYS.NEURAL <b id="hud-model">--</b></div>
+        <div class="hud-tag tr">LINK <b id="hud-link">LOCAL</b></div>
+        <div class="orb-wrap">
+          <canvas id="orb"></canvas>
+          <div class="orb-label"><div id="orb-state">STANDBY</div></div>
+        </div>
+        <div id="partial"></div>
+        <div id="trace" class="trace hidden"><span class="trace-h">NEURAL TRACE</span><div id="trace-text"></div></div>
+        <div class="hint" id="hint">Say <b>"Nova"</b> + a command &nbsp;·&nbsp; <kbd>Ctrl</kbd>+<kbd>Space</kbd> to talk &nbsp;·&nbsp; or type below</div>
+        <div class="quick-cmds">
+          <button data-cmd="system status">◈ Diagnostics</button>
+          <button data-cmd="what's the weather">◈ Weather</button>
+          <button data-cmd="take a screenshot">◈ Capture</button>
+          <button data-cmd="what do you remember about me">◈ Memory</button>
+          <button data-cmd="show desktop">◈ Desktop</button>
+          <button data-cmd="tell me a fun science fact">◈ Fun fact</button>
+        </div>
+      </div>
+      <div class="core-right panel">
+        <div class="panel-head"><span><em>01</em> DIALOGUE</span><button class="ghost sm" id="new-chat" title="Clear conversation">RESET</button></div>
+        <div id="chat"></div>
+      </div>
+    </section>
+
+    <!-- APPS -->
+    <section class="view" id="view-apps">
+      <div class="view-head"><h2><em>//</em> APPLICATIONS</h2><input id="app-search" placeholder="Search apps…" autocomplete="off"><button class="ghost" id="app-refresh">Rescan</button></div>
+      <div id="app-grid" class="app-grid"></div>
+    </section>
+
+    <!-- FILES -->
+    <section class="view" id="view-files">
+      <div class="view-head">
+        <h2><em>//</em> FILES</h2>
+        <div class="crumbs" id="crumbs"></div>
+        <button class="ghost" id="file-view">▦ Grid</button>
+        <button class="ghost" id="file-up">Up</button>
+        <button class="ghost" id="file-newfolder">New folder</button>
+        <button class="ghost" id="file-explorer">Explorer</button>
+      </div>
+      <div class="files-body">
+        <aside class="places" id="places"></aside>
+        <div class="file-list panel flat" id="file-list"></div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="view" id="view-tasks">
+      <div class="view-head"><h2><em>//</em> TASK MATRIX</h2><button class="ghost" id="tasks-refresh">Refresh</button></div>
+      <div class="tasks-body">
+        <div class="panel"><div class="panel-head"><span><em>01</em> OPEN WINDOWS</span></div><div id="win-list" class="list"></div></div>
+        <div class="panel"><div class="panel-head"><span><em>02</em> PROCESSES</span><span class="muted">by memory</span></div><div id="proc-list" class="list"></div></div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="view" id="view-skills">
+      <div class="view-head"><h2><em>//</em> LEARNED SKILLS</h2><div style="flex:1"></div><button class="ghost" id="skills-undo" title="Undo the last change">↶ Undo last change</button></div>
+      <div class="teach panel">
+        <div class="panel-head"><span><em>01</em> TEACH NOVA</span><span class="muted">or just say it out loud</span></div>
+        <div class="teach-row"><input id="teach-input" placeholder='e.g. "when I say gaming mode, close chrome and discord, set volume to 60 and open steam"'><button class="primary" id="teach-btn">Teach</button></div>
+        <div class="teach-examples">
+          <button data-teach="when I say focus mode, close discord and spotify and set volume to 20">focus mode</button>
+          <button data-teach="when I say good night, set volume to 10 and show desktop">good night</button>
+          <button data-teach="every morning at 9 tell me the weather">morning weather</button>
+          <button data-teach="every weekday at 6 pm remind me to stretch">stretch reminder</button>
+        </div>
+      </div>
+      <div class="skills-body">
+        <div class="panel"><div class="panel-head"><span><em>02</em> COMMANDS</span><span class="muted" id="cmd-count"></span></div><div id="cmd-list" class="list"></div></div>
+        <div class="panel"><div class="panel-head"><span><em>03</em> ROUTINES</span><span class="muted" id="rt-count"></span></div><div id="rt-list" class="list"></div></div>
+      </div>
+    </section>
+
+    <!-- MIND -->
+    <section class="view" id="view-mind">
+      <div class="view-head"><h2><em>//</em> MIND</h2><div style="flex:1"></div>
+        <label class="inline-field">Initiative <select id="initiative"><option value="normal">Speak up when it matters</option><option value="quiet">Only urgent things</option><option value="off">Never speak first</option></select></label>
+      </div>
+      <div class="mind-body">
+        <div class="panel self-card">
+          <div class="panel-head"><span><em>01</em> SELF-MODEL</span><span class="mood" id="mood">CALM</span></div>
+          <div class="now-thought"><span>CURRENT THOUGHT</span><p id="cur-thought">…</p></div>
+          <div class="self-grid" id="self-grid"></div>
+          <p class="muted honest">NOVA is self-aware in a practical sense: it monitors its own state, observes your PC and decides by itself when to speak, and reflects after conversations. It is not conscious like a person.</p>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>02</em> INNER MONOLOGUE</span><span class="live-dot">LIVE</span></div><div id="journal" class="list journal"></div></div>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="view" id="view-system">
+      <div class="view-head"><h2><em>//</em> SYSTEM CONTROL</h2></div>
+      <div class="sys-grid">
+        <div class="panel"><div class="panel-head"><span><em>01</em> AUDIO &amp; DISPLAY</span></div>
+          <label class="slider"><span>Volume</span><input type="range" id="vol" min="0" max="100"><b id="vol-v">--</b></label>
+          <label class="slider"><span>Brightness</span><input type="range" id="bri" min="0" max="100"><b id="bri-v">--</b></label>
+          <div class="btn-row">
+            <button data-run='["mute",{"on":true}]'>Mute</button>
+            <button data-run='["mute",{"on":false}]'>Unmute</button>
+            <button data-run='["media",{"action":"previous"}]'>&#x23EE;</button>
+            <button data-run='["media",{"action":"play_pause"}]'>&#x23EF;</button>
+            <button data-run='["media",{"action":"next"}]'>&#x23ED;</button>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>02</em> QUICK SETTINGS</span></div>
+          <div class="tiles">
+            <button data-run='["open_settings",{"page":"wifi"}]'>Wi-Fi</button>
+            <button data-run='["open_settings",{"page":"bluetooth"}]'>Bluetooth</button>
+            <button data-run='["open_settings",{"page":"display"}]'>Display</button>
+            <button data-run='["open_settings",{"page":"sound"}]'>Sound</button>
+            <button data-run='["open_settings",{"page":"night light"}]'>Night light</button>
+            <button data-run='["open_settings",{"page":"wallpaper"}]'>Wallpaper</button>
+            <button data-run='["open_settings",{"page":"update"}]'>Updates</button>
+            <button data-run='["open_settings",{"page":"apps"}]'>Installed apps</button>
+            <button data-run='["open_settings",{"page":"storage"}]'>Storage</button>
+            <button data-run='["open_app",{"name":"control panel"}]'>Control panel</button>
+            <button data-run='["open_app",{"name":"task manager"}]'>Task manager</button>
+            <button data-run='["screenshot",{}]'>Screenshot</button>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>03</em> POWER</span></div>
+          <div class="tiles">
+            <button data-run='["power",{"action":"lock"}]'>Lock</button>
+            <button data-cmd="sleep">Sleep</button>
+            <button data-cmd="restart">Restart</button>
+            <button data-cmd="shut down" class="danger">Shut down</button>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>04</em> DRIVES</span></div><div id="drive-list"></div></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="view-head"><h2><em>//</em> CONFIGURATION</h2></div>
+      <div class="settings-grid">
+        <div class="panel"><div class="panel-head"><span><em>01</em> IDENTITY</span></div>
+          <label class="field"><span>Your name</span><input id="s-user_name" placeholder="What should NOVA call you?"></label>
+          <label class="field"><span>Home location (for weather)</span><input id="s-location" placeholder="e.g. Dhaka"></label>
+          <label class="field"><span>Wake word</span><input id="s-wake_word"></label>
+          <label class="toggle"><input type="checkbox" id="s-wake_word_enabled"><span>Listen for wake word</span></label>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>02</em> VOICE &amp; SOUND</span></div>
+          <label class="toggle"><input type="checkbox" id="s-voice_reply"><span>Speak replies aloud</span></label>
+          <label class="toggle"><input type="checkbox" id="s-ui_sounds"><span>Interface sounds</span></label>
+          <label class="field"><span>Voice</span><select id="s-tts_voice"></select></label>
+          <label class="field"><span>Speech rate</span><input type="range" id="s-tts_rate" min="120" max="260"></label>
+          <label class="field"><span>Hearing (applies after restart)</span><select id="s-hearing">
+            <option value="accurate">Accurate - Whisper base</option>
+            <option value="fast">Faster - Whisper tiny</option>
+            <option value="basic">Basic - lightest, less accurate</option></select></label>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>03</em> NEURAL CORE</span></div>
+          <div class="kv"><span>Engine</span><b id="brain-engine">-</b></div>
+          <div class="kv"><span>Model</span><b id="brain-model">-</b></div>
+          <div class="kv"><span>Runs on</span><b id="brain-device">-</b></div>
+          <label class="field"><span>Engine</span><select id="s-engine"><option value="auto">Auto (Ollama if available, else built-in)</option><option value="local">Built-in (offline GGUF, GPU via Vulkan)</option><option value="ollama">Ollama only</option></select></label>
+          <label class="field"><span>Brain model</span><select id="s-model"></select></label>
+          <label class="field"><span>Deep reasoning</span><select id="s-reasoning"><option value="auto">Auto (for hard questions)</option><option value="on">Always (smartest, slower)</option><option value="off">Never (fastest)</option></select></label>
+          <label class="toggle"><input type="checkbox" id="s-confirm_risky"><span>Ask before risky actions</span></label>
+        </div>
+        <div class="panel"><div class="panel-head"><span><em>04</em> GESTURES &amp; THEME</span></div>
+          <label class="field"><span>Camera index</span><input type="number" id="s-camera_index" min="0" max="5"></label>
+          <label class="field"><span>Gesture sensitivity</span><input type="range" id="s-gesture_sensitivity" min="0.5" max="2" step="0.1"></label>
+          <div class="field"><span>Theme</span><div class="swatches" id="swatches"></div><input type="hidden" id="s-accent"></div>
+          <div class="gesture-help">
+            <b>Gestures</b>
+            <p>☝ Point: cursor · 🤏 Pinch: click · ✌ Two fingers: scroll<br>✋ Hold palm: wake NOVA · ✊ Hold fist: play/pause<br>✋↔ Swipe: switch window · 👍/👎 Hold: volume</p>
+          </div>
+        </div>
+      </div>
+      <div class="save-row"><button id="save-settings" class="primary">Save configuration</button><span id="save-msg" class="muted"></span></div>
+    </section>
+  </main>
+
+  <!-- Right rail -->
+  <aside class="rail">
+    <div class="panel stats">
+      <div class="panel-head"><span><em>02</em> VITALS</span><span class="live-dot">LIVE</span></div>
+      <div class="rings">
+        <div class="ring" id="r-cpu"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><b>--</b><span>CPU</span></div>
+        <div class="ring" id="r-ram"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><b>--</b><span>MEM</span></div>
+        <div class="ring" id="r-disk"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><b>--</b><span>DISK</span></div>
+        <div class="ring" id="r-bat"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" cx="20" cy="20" r="16"/></svg><b>--</b><span>PWR</span></div>
+      </div>
+      <canvas id="spark" height="46"></canvas>
+      <div class="net"><span>&#x25B2; <b id="net-up">0</b>/s</span><span>&#x25BC; <b id="net-down">0</b>/s</span><span>UP <b id="uptime">-</b></span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span><em>03</em> CONTROL</span></div>
+      <label class="slider mini"><span>VOL</span><input type="range" id="vol2" min="0" max="100"><b id="vol2-v">--</b></label>
+      <div class="btn-row">
+        <button data-run='["media",{"action":"previous"}]'>&#x23EE;</button>
+        <button data-run='["media",{"action":"play_pause"}]'>&#x23EF;</button>
+        <button data-run='["media",{"action":"next"}]'>&#x23ED;</button>
+        <button data-run='["power",{"action":"lock"}]' title="Lock">&#x1F512;</button>
+      </div>
+    </div>
+    <div class="panel log-panel">
+      <div class="panel-head"><span><em>04</em> EVENT LOG</span></div>
+      <div id="log"></div>
+    </div>
+  </aside>
+
+  <!-- Command bar -->
+  <footer class="cmdbar">
+    <button id="btn-mic" class="round" title="Talk (Ctrl+Space)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="input-wrap" id="input-wrap"><span class="prompt">&gt;_</span><input id="cmd" placeholder="Command NOVA…" autocomplete="off"><div class="level" id="level"></div></div>
+    <button id="btn-send" class="round primary" title="Send"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    <button id="btn-hand" class="round" title="Toggle hand gestures"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v7.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.8-2.4L3 15a1.5 1.5 0 0 1 2.4-1.8L8 15.5"/></svg></button>
+    <button id="btn-hush" class="round" title="Stop talking (Esc)"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
+  </footer>
+
+  <!-- Confirm dialog -->
+  <div id="confirm" class="modal hidden">
+    <div class="modal-card panel">
+      <div class="modal-title">⚠ AUTHORIZATION REQUIRED</div>
+      <ul id="confirm-items"></ul>
+      <p class="muted">Say “yes” or “no”, or choose below.</p>
+      <div class="btn-row end"><button id="confirm-no">Deny</button><button id="confirm-yes" class="primary">Authorize</button></div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

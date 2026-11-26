@@ -1,0 +1,17 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded models (re-downloaded by setup.ps1; too big for git)
+models/
+
+# Personal data: settings, memories, journal, skills, timers, logs
+data/
+
+# Generated caches and test output
+ui/icons/
+tests/*_result.txt
+*.log
+*.old
+tools/skills_backups/

@@ -1,0 +1,17 @@
+pywebview>=5.1
+psutil
+pyautogui
+pygetwindow
+pyperclip
+send2trash
+pycaw
+comtypes
+screen-brightness-control
+vosk
+sounddevice
+numpy
+opencv-python
+mediapipe
+gpt4all
+piper-tts
+faster-whisper
