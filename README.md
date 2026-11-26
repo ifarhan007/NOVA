@@ -148,6 +148,10 @@ With more RAM, a bigger model is smarter:
 .venv\Scripts\python.exe tests\regression_test.py
 ```
 
+## License
+
+NOVA is free software under the **GNU General Public License v3.0** (see [`LICENSE`](LICENSE)). You may use, study, share and change it. If you distribute a modified version, it must also be under the GPL-3.0, with its source code available.
+
 ## Credits
 
 NOVA's own code (the `nova\`, `ui\` and `tests\` folders, plus `main.py` and `launcher.pyw`) was written for this project. It builds on these open-source projects, which are installed, not included: [Ollama](https://ollama.com), [Qwen3](https://huggingface.co/Qwen) (Alibaba), [pywebview](https://pywebview.flowrl.com), [Vosk](https://alphacephei.com/vosk), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Piper](https://github.com/OHF-Voice/piper1-gpl) and its voices, [MediaPipe](https://ai.google.dev/edge/mediapipe), OpenCV, psutil, pycaw, comtypes, pyautogui and others listed in `requirements.txt`. Each keeps its own license.
